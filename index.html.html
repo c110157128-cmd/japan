@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="日本開銷"><title>日本之旅開銷</title>
+<style>
+:root{--bg:#fff;--card:#fff;--ink:#1f2a44;--sub:#66728a;--line:#dbe4f3;--navy:#1677ff;--or:#ffa51f;--orbg:#fff3d6;--gr:#00a35c;--grbg:#e2faec;--blbg:#e6f2ff;--red:#f0364a;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"PingFang TC",sans-serif;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 160px)}
+button,input{font:inherit;color:inherit}button{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:8px 14px}
+input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.on{background:var(--navy);border-color:var(--navy);color:#fff}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}.o{background:var(--orbg);border-color:var(--or)}.g{background:var(--grbg);border-color:var(--gr)}.b{background:var(--blbg);border-color:var(--navy)}
+.big{font:700 34px Georgia,serif}small,label{color:var(--sub);font-size:13px}label{display:block;margin:14px 0 6px}
+.wide{width:100%;border-radius:14px;padding:13px;font-weight:700;margin-top:10px}.orb{background:var(--or);border-color:var(--or);color:#2b1700}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);padding:8px 8px calc(env(safe-area-inset-bottom) + 8px)}nav button{flex:1;border:0}
+#fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 76px);font-weight:700}
+#sheet{position:fixed;inset:env(safe-area-inset-top) 0 0;background:var(--bg);overflow:auto;padding:16px 16px 60px;border-radius:20px 20px 0 0;z-index:2}
+i.dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:6px}[hidden]{display:none!important}
+.hero{background:linear-gradient(120deg,#1677ff,#8b5cf6 55%,#ff5c93);color:#fff;border-radius:22px;padding:16px;margin-bottom:8px}.hero small{color:#fff}.hero button{color:#1f2a44;border:0;padding:6px 12px}.center{text-align:center}
+.name{border:2px solid var(--p);background:color-mix(in srgb,var(--p) 14%,#fff);text-align:left;font-size:19px;padding:16px}
+.card{box-shadow:0 6px 18px #1f2a4414}.o{background:linear-gradient(135deg,#fff7e0,#ffe3c2)}.g{background:linear-gradient(135deg,#effff5,#cdf5de)}.b{background:linear-gradient(135deg,#f0f7ff,#d3e7ff)}.big{color:var(--navy)}.o .big{color:#d96500}.g .big{color:#008a50}
+progress{-webkit-appearance:none;appearance:none;height:12px;border:0;border-radius:8px;overflow:hidden;background:#fff}progress::-webkit-progress-bar{background:#fff}progress::-webkit-progress-value{background:var(--or)}
+.rec{border-left:6px solid var(--navy)}.rec.meal{border-left-color:var(--or)}.rec.split{border-left-color:var(--gr)}
+#sheet{--a:#1677ff}#sheet[data-t=meal]{--a:#f07800}#sheet[data-t=split]{--a:#00a35c}#sheet .on{background:var(--a);border-color:var(--a)}#sheet h3{color:var(--a)}
+.k-type,.k-cur,.k-cat,.k-date,.k-meal{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}.k-cur{grid-template-columns:1fr 1fr;margin-bottom:8px}.k-cat{grid-template-columns:repeat(4,1fr)}.k-date{grid-template-columns:repeat(5,1fr)}
+#sheet button{border-radius:14px}#sheet .k-type button,#sheet .k-cat button,#sheet .k-date button{padding:10px 2px}
+.k-who button,.k-share button{border:2px solid var(--p)}#sheet .k-who .on,#sheet .k-share .on{background:var(--p);border-color:var(--p)}.on i.dot{background:#fff!important}
+input[data-i=amt]{font-size:28px;font-weight:700;text-align:right}.mine{margin-top:14px;padding:12px;border-radius:14px;background:var(--blbg)}
+nav{box-shadow:0 -4px 16px #1f2a4418}#fab{background:linear-gradient(120deg,#ff9d00,#ff5c7a);border:0;color:#fff;padding:14px 20px;box-shadow:0 8px 20px #ff6a4466}
+</style></head><body><main id="app"></main><button id="fab" class="orb" data-a="new">＋ 記一筆</button><nav></nav><div id="sheet" hidden></div>
+<script>
+const P=['媽咪','阿嬤','家伶姐','阿家','阿姨'],C=['#ff4d5e','#9b5cf6','#00b8c4','#1677ff','#ff8a00'],CAT=['吃飯','住宿','交通','門票','購物','藥妝','其他'],MEAL=['早餐','午餐','晚餐','宵夜','點心飲料'];
+const DAYS=[9,10,11,12,13,14,15,16,17].map(d=>'2027-01-'+String(d).padStart(2,'0'));
+const ICON={吃飯:'🍜',住宿:'🏨',交通:'🚆',門票:'🎟️',購物:'🛍️',藥妝:'💊',其他:'✨',早餐:'🍳',午餐:'🍱',晚餐:'🍣',宵夜:'🍢',點心飲料:'🧋'};
+let S={rec:{},cfg:{rate:.21,fund:35000,t:0}},me=null,db='',tab=0,F=null,status='';
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){alert('無法儲存，請確認不是無痕模式')}};
+try{S=JSON.parse(get('jp'))||S}catch(e){}me=get('jpme');db=get('jpdb')||'';
+if(location.hash.startsWith('#db=')){db=decodeURIComponent(location.hash.slice(4));put('jpdb',db)}
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const nt=r=>Math.round(r.cur=='NT'?r.amt:r.amt*S.cfg.rate),f=n=>'NT$'+Math.round(n).toLocaleString(),y=n=>'¥'+Math.round(n/S.cfg.rate).toLocaleString();
+const list=t=>Object.values(S.rec).filter(r=>!r.del&&(!t||r.type==t)).sort((a,b)=>b.date.localeCompare(a.date)||b.t-a.t),sum=a=>a.reduce((s,r)=>s+nt(r),0);
+const who=p=>`<i class="dot" style="background:${C[P.indexOf(p)]}"></i>${esc(p)}`,md=d=>+d.slice(5,7)+'/'+ +d.slice(8);
+function merge(o){for(const r of Object.values(o.rec||{}))if(!S.rec[r.id]||r.t>S.rec[r.id].t)S.rec[r.id]=r;if(o.cfg&&o.cfg.t>S.cfg.t)S.cfg=o.cfg}
+async function sync(){if(!db)return;const u=db.replace(/\/+$/,'')+'/trip';try{
+ let r=await fetch(u+'.json');if(!r.ok)throw 0;const o=await r.json()||{};merge(o);
+ const up={};for(const x of Object.values(S.rec))if(!o.rec?.[x.id]||x.t>o.rec[x.id].t)up['rec/'+x.id]=x;if(S.cfg.t>(o.cfg?.t||0))up.cfg=S.cfg;
+ if(Object.keys(up).length){r=await fetch(u+'.json',{method:'PATCH',body:JSON.stringify(up)});if(!r.ok)throw 0}
+ status='已同步';put('jp',JSON.stringify(S))}catch(e){status='同步失敗，資料先存在這支手機'}if(!F)draw()}
+function save(){put('jp',JSON.stringify(S));status='已儲存';draw();sync()}
+function bal(){const b=Object.fromEntries(P.map(p=>[p,0]));for(const r of list('split')){const v=nt(r),n=r.share.length;b[r.who]+=v;r.share.forEach((p,i)=>b[p]-=Math.floor(v/n)+(i<v%n?1:0))}
+ for(const r of list('paid')){b[r.who]+=r.amt;b[r.to]-=r.amt}return b}
+function pays(){const b=bal(),g=Object.fromEntries(P.map(p=>[p,0]));
+ for(const r of list('split')){g[r.who]+=nt(r);const v=nt(r),n=r.share.length;r.share.forEach((p,i)=>g[p]-=Math.floor(v/n)+(i<v%n?1:0))}
+ const hub=P.reduce((m,p)=>g[p]>g[m]?p:m);
+ return P.filter(p=>p!=hub&&b[p]).map(p=>b[p]<0?[p,hub,-b[p]]:[hub,p,b[p]])}
+function detail(p){let paid=0,owe=0;for(const r of list('split')){const v=nt(r),n=r.share.length,i=r.share.indexOf(p);if(r.who==p)paid+=v;if(i>=0)owe+=Math.floor(v/n)+(i<v%n?1:0)}return `先付 ${f(paid)}，自己該分攤 ${f(owe)}`}
+const catName=r=>r.cat=='其他'&&r.catx?.trim()||r.cat||'其他';
+const items=a=>a.map((r,i)=>(i&&a[i-1].date==r.date?'':`<div class="row sp"><small>${md(r.date)}</small><small>小計 ${f(sum(a.filter(x=>x.date==r.date)))}</small></div>`)+`<div class="card rec ${r.type}"><div class="row sp"><b>${ICON[r.type=='meal'?r.meal:r.cat]||'🧾'} ${esc(r.item)}</b><b>${f(nt(r))}</b></div><div class="row sp"><small>${r.type=='split'?esc(r.who)+'先付，'+r.share.length+' 人平分，'+esc(catName(r)):r.type=='meal'?'公款 '+esc(r.meal):who(r.who)+' '+esc(catName(r))}${r.note?'，'+esc(r.note):''}</small><small>${y(nt(r))}</small></div><div class="row" style="justify-content:flex-end"><button data-a="edit" data-v="${r.id}">修改</button><button data-a="del" data-v="${r.id}">刪除</button></div></div>`).join('');
+function fund(){const u=sum(list('meal')),F0=S.cfg.fund,left=F0-u,now=new Date().toLocaleDateString('sv'),n=DAYS.filter(d=>d>=now).length||1;
+ return `<div class="card o"><b>吃飯公款・媽咪保管</b><br><small>還剩</small><div class="big">${f(left)}</div><small>約 ${y(left)}</small><progress max="${F0}" value="${u}" style="width:100%"></progress><div>已花 ${f(u)}（${y(u)}）　總額 ${f(F0)}</div><div>平均一天還能花 ${f(Math.max(0,left)/n)}</div></div>`}
+function draw(){$('#fab').hidden=!me;$('nav').hidden=!me;
+ if(!me){$('#app').innerHTML=`<div class="hero center">🗻🌸<h2>日本之旅開銷</h2>2027 年 1/9 – 1/17・五個人</div><h3 class="center">你是誰？點自己的名字</h3>`+P.map((p,i)=>`<button class="wide name" style="--p:${C[i]}" data-a="me" data-v="${p}">${who(p)}</button>`).join('');return}
+ const mine=list('own').filter(r=>r.who==me),sp=list('split'),py=pays(),b=bal();
+ const todo=py.map(([d,k,v])=>`<div class="card g"><div class="row sp"><b>${d} → ${k}</b><b>${f(v)}</b></div><small>約 ${y(v)}</small><button class="wide" data-a="paid" data-v="${d},${k},${v}">已付了</button></div>`).join('')||'<p>目前不用互相給錢。</p>';
+ const views=[()=>fund()+`<div class="card b"><small>${me}的個人花費</small><div class="big">${f(sum(mine))}</div></div><div class="card g"><small>墊付平分總額（大家）</small><div class="big">${f(sum(sp))}</div></div><h3>墊付結算</h3>${todo}<h3>最近的共同紀錄</h3>`+(items(list().filter(r=>r.type=='meal'||r.type=='split').slice(0,5))||'<p>還沒有紀錄。</p>'),
+ ()=>`<div class="card b"><small>${me}的個人花費，${mine.length} 筆</small><div class="big">${f(sum(mine))}</div><small>${y(sum(mine))}</small></div>`+items(mine),
+ ()=>fund()+'<button class="wide orb" data-a="new" data-v="meal">＋ 記一餐</button>'+items(list('meal')),
+ ()=>`<div class="card g"><small>墊付平分總額</small><div class="big">${f(sum(sp))}</div><button class="wide on" data-a="new" data-v="split">＋ 記一筆墊付平分</button></div>`+items(sp),
+ ()=>`<div class="card g"><h3>每個人墊付的帳</h3>${P.map(p=>`<div class="row sp" style="margin-top:10px"><span>${who(p)}<br><small>${detail(p)}</small></span><b style="color:var(${b[p]<0?'--red':'--gr'})">${b[p]<0?'應付':'應收'} ${f(Math.abs(b[p]))}</b></div>`).join('')}</div><h3>最後這樣給就好</h3>${todo}<button class="wide on" data-a="copy">複製結算文字（貼到 LINE）</button>`+list('paid').map(r=>`<p class="row sp"><small>${r.who} 已付 ${r.to} ${f(r.amt)}</small><button data-a="del" data-v="${r.id}">撤銷</button></p>`).join('')];
+ $('#app').innerHTML=`<div class="hero row sp"><div><b>🌸 日本之旅開銷</b><br><small>1/9 – 1/17，五個人</small></div><div class="row"><button data-a="me" data-v="">${who(me)} 切換</button><button data-a="set">設定</button></div></div><small>${db?status:'⚠️ 這支手機還沒設定同步，紀錄只存在這裡（到「設定」貼上資料庫網址）'}</small>`+views[tab]();
+ $('nav').innerHTML=['總覽','個人','吃飯','墊付','統整'].map((n,i)=>`<button class="${i==tab?'on':''}" data-a="tab" data-v="${i}">${n}</button>`).join('')}
+const chips=(k,a,lab=x=>x)=>`<div class="row k-${k}">${a.map(v=>`<button style="--p:${C[P.indexOf(v)]||'var(--navy)'}" class="${(k=='share'?F.share.includes(v):F[k]==v)?'on':''}" data-a="f" data-k="${k}" data-v="${v}">${lab(v)}</button>`).join('')}</div>`;
+const ownWho=()=>S.rec[F.id]?.type=='own'?S.rec[F.id].who:me;
+function form(){const s=$('#sheet'),top=s.scrollTop;s.hidden=false;s.dataset.t=F.type;s.innerHTML=`<div class="row sp"><h3>${F.id?'修改':'新增'}紀錄</h3><button data-a="close">✕</button></div>${chips('type',['own','meal','split'],v=>({own:'個人帳戶',meal:'吃飯公款',split:'墊付平分'})[v])}
+<label>品項</label><input data-i="item" value="${esc(F.item)}" placeholder="例如：拉麵"><label>金額</label>${chips('cur',['JP','NT'],v=>v=='JP'?'日幣 ¥':'台幣 NT$')}<input data-i="amt" inputmode="decimal" value="${esc(F.amt)}" placeholder="0"><small id="conv"></small>
+${F.type=='split'?`<label>誰先付</label>${chips('who',P,who)}`:''}${F.type=='own'?`<div class="mine">記在 ${who(ownWho())} 的個人帳戶</div>`:''}${F.type=='split'?`<label>誰平分（${F.share.length} 人）</label>${chips('share',P)}`:''}
+${F.type=='meal'?`<label>哪一餐</label>${chips('meal',MEAL,v=>ICON[v]+' '+v)}`:`<label>分類</label>${chips('cat',CAT,v=>ICON[v]+' '+v)}${F.cat=='其他'?`<input data-i="catx" value="${esc(F.catx)}" placeholder="自己輸入分類，例如：伴手禮" style="margin-top:8px">`:''}`}<label>日期</label>${chips('date',DAYS,md)}<label>備註（可留空）</label><input data-i="note" value="${esc(F.note)}"><p id="err" style="color:var(--red)"></p><button class="wide on" data-a="ok">${F.id?'儲存修改':'確認新增'}</button>`;s.scrollTop=top;conv()}
+function conv(){const v=+F.amt||0,n=nt({amt:v,cur:F.cur});$('#conv').textContent=`= ${y(n)}・${f(n)}（匯率 ${S.cfg.rate}）`+(F.type=='split'&&F.share.length?`，${F.share.length} 人平分，每人約 ${f(n/F.share.length)}`:'')}
+function open(type,r){const now=new Date().toLocaleDateString('sv');F=r?{...r,share:[...(r.share||P)]}:{type,item:'',amt:'',cur:'JP',who:me,share:[...P],cat:'其他',catx:'',meal:'晚餐',date:DAYS.includes(now)?now:DAYS[0],note:''};$('#sheet').scrollTop=0;form()}
+function close(){F=null;$('#sheet').hidden=true}
+function settings(){const s=$('#sheet');s.hidden=false;s.innerHTML=`<div class="row sp"><h3>設定</h3><button data-a="close">✕</button></div><label>匯率（1 日幣 = ? 台幣）</label><input id="rate" inputmode="decimal" value="${S.cfg.rate}"><label>吃飯公款（NT$）</label><input id="fund" inputmode="numeric" value="${S.cfg.fund}"><label>Firebase 資料庫網址（五支手機同步用）</label><input id="db" value="${esc(db)}" placeholder="https://…firebasedatabase.app"><button class="wide on" data-a="setok">儲存設定</button><button class="wide" data-a="share">複製給家人的連結</button><button class="wide" data-a="export">複製備份文字</button><button class="wide" data-a="import">貼上備份文字（合併）</button>`}
+const copy=t=>navigator.clipboard.writeText(t).then(()=>alert('已複製'),()=>prompt('請手動複製',t));
+document.onclick=e=>{const el=e.target.closest('[data-a]');if(!el)return;const {a,v,k}=el.dataset;
+ if(a=='me'){me=v||null;put('jpme',v);draw()}if(a=='tab'){tab=+v;draw();scrollTo(0,0)}if(a=='new')open(v||(tab==2?'meal':tab==3?'split':'own'));if(a=='edit')open(0,S.rec[v]);if(a=='close'){close();draw()}
+ if(a=='f'){if(k=='share')F.share=P.filter(p=>p==v?!F.share.includes(p):F.share.includes(p));else F[k]=v;form()}
+ if(a=='ok'){const amt=+F.amt,m=!F.item.trim()?'請輸入品項':!(amt>0)?'請輸入金額，要大於 0':F.type=='split'&&!F.share.length?'至少選一個人平分':'';if(m){$('#err').textContent=m;return}const id=F.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.rec[id]={...F,who:F.type=='own'?ownWho():F.who,amt,id,t:Date.now()};close();save()}
+ if(a=='del'&&confirm('確定刪除這筆？')){S.rec[v]={...S.rec[v],del:1,t:Date.now()};save()}
+ if(a=='paid'){const [d,to,n]=v.split(','),id='p'+Date.now().toString(36)+P.indexOf(d);S.rec[id]={id,type:'paid',who:d,to,amt:+n,cur:'NT',date:new Date().toLocaleDateString('sv'),t:Date.now()};save()}
+ if(a=='copy')copy('日本之旅墊付結算\n'+(pays().map(([d,k,n])=>`${d} → ${k}：${f(n)}`).join('\n')||'目前不用互相給錢'));
+ if(a=='set')settings();if(a=='setok'){const r=+$('#rate').value,fd=+$('#fund').value;if(r>0&&fd>=0&&(r!=S.cfg.rate||fd!=S.cfg.fund))S.cfg={rate:r,fund:fd,t:Date.now()};db=$('#db').value.trim();put('jpdb',db);close();save()}
+ if(a=='share')copy(location.href.split('#')[0]+(db?'#db='+encodeURIComponent(db):''));if(a=='export')copy(JSON.stringify(S));
+ if(a=='import'){const t=prompt('貼上備份文字');if(t)try{merge(JSON.parse(t));close();save()}catch(e){alert('這段文字不是備份資料')}}};
+document.oninput=e=>{const k=e.target.dataset.i;if(k&&F){F[k]=e.target.value;if(k=='amt')conv()}};
+const ic=document.createElement('canvas');ic.width=ic.height=180;const g=ic.getContext('2d');g.fillStyle='#1677ff';g.fillRect(0,0,180,180);g.fillStyle='#fff';g.font='bold 120px sans-serif';g.textAlign='center';g.fillText('¥',90,132);
+document.head.insertAdjacentHTML('beforeend',`<link rel="apple-touch-icon" href="${ic.toDataURL()}">`);
+addEventListener('hashchange',()=>location.hash.startsWith('#db=')&&location.reload());
+draw();sync();setInterval(sync,20000);document.addEventListener('visibilitychange',()=>document.hidden||sync());
+</script></body></html>
